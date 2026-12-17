@@ -48,6 +48,17 @@ describe('config', () => {
     expect(applyCommand(DEFAULTS, 'spinner maybe').config).toBe(DEFAULTS)
   })
 
+  test('sync is off until asked for, takes on or off, and is remembered', () => {
+    expect(DEFAULTS.sync).toBe(false)
+    const on = applyCommand(DEFAULTS, 'sync on')
+    expect(on.config.sync).toBe(true)
+    expect(on.text).toContain('sync on')
+    expect(readConfig(on.config).sync).toBe(true)
+    expect(readConfig({ sync: 'yes' }).sync).toBe(false)
+    expect(applyCommand(on.config, 'sync off').config.sync).toBe(false)
+    expect(applyCommand(DEFAULTS, 'sync maybe').config).toBe(DEFAULTS)
+  })
+
   test('an unknown word leaves the config and prints the help', () => {
     const r = applyCommand(DEFAULTS, 'tetris')
     expect(r.config).toBe(DEFAULTS)

@@ -11,9 +11,11 @@ export type Config = {
   delay: number
   /** Whether the spinner line reads the breath's phase too. */
   spinner: boolean
+  /** Whether the breath follows the system clock, so parallel sessions breathe together. */
+  sync: boolean
 }
 
-export const DEFAULTS: Config = { enabled: true, exercise: 'hrv', style: 'random', delay: 0, spinner: true }
+export const DEFAULTS: Config = { enabled: true, exercise: 'hrv', style: 'random', delay: 0, spinner: true, sync: false }
 
 /** A config from what the store held, field by field, defaults for the rest. */
 export function readConfig(saved: unknown): Config {
@@ -24,12 +26,13 @@ export function readConfig(saved: unknown): Config {
     style: s.style === 'random' || isStyle(s.style) ? s.style : DEFAULTS.style,
     delay: typeof s.delay === 'number' && s.delay >= 0 && Number.isFinite(s.delay) ? s.delay : DEFAULTS.delay,
     spinner: typeof s.spinner === 'boolean' ? s.spinner : DEFAULTS.spinner,
+    sync: typeof s.sync === 'boolean' ? s.sync : DEFAULTS.sync,
   }
 }
 
 export function statusLine(c: Config): string {
   const ex = exerciseOf(c.exercise)
-  return `breathe: ${c.enabled ? 'on' : 'off'} · ${ex.name} (${ex.pattern}) · style ${c.style} · delay ${c.delay}s · spinner ${c.spinner ? 'on' : 'off'}`
+  return `breathe: ${c.enabled ? 'on' : 'off'} · ${ex.name} (${ex.pattern}) · style ${c.style} · delay ${c.delay}s · spinner ${c.spinner ? 'on' : 'off'} · sync ${c.sync ? 'on' : 'off'}`
 }
 
 export const HELP = [
@@ -39,6 +42,7 @@ export const HELP = [
   `/breathe style <name>  ${STYLES.join(', ')} or random`,
   '/breathe delay <s>     seconds Claude works before the band appears (0 = at once)',
   '/breathe spinner on|off  read the phase in the spinner line too',
+  '/breathe sync on|off   breathe in step with your other sessions',
 ].join('\n')
 
 /** Applies one `/breathe` invocation; returns the new config and the transcript line. */
@@ -82,6 +86,13 @@ export function applyCommand(config: Config, args: string): { config: Config; te
       return { config: next, text: statusLine(next) }
     }
     return { config, text: 'breathe: spinner on or off' }
+  }
+  if (head === 'sync') {
+    if (arg === 'on' || arg === 'off') {
+      const next = { ...config, sync: arg === 'on' }
+      return { config: next, text: statusLine(next) }
+    }
+    return { config, text: 'breathe: sync on or off' }
   }
   return { config, text: `breathe: no setting called "${head}"\n${HELP}` }
 }

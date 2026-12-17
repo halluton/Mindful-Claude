@@ -46,8 +46,11 @@ To remove it: `claude plugin uninstall mindful-claude`.
 | `/breathe style wave` | Pin a style: `pulse`, `ripples`, `dots`, `wave`, or `random` |
 | `/breathe delay 5` | Seconds into a turn before the band appears (default 0) |
 | `/breathe spinner off` | Leave the spinner alone |
+| `/breathe sync on` | Breathe in step with your other sessions (default off) |
 
-Settings persist across sessions.
+Settings persist across sessions. A session reads them when it starts, so run a command in each session that is already open.
+
+With sync on, the system clock sets the phase: sessions on the same exercise are at the same point in the breath, and a turn can start mid-breath.
 
 | Exercise | Best for |
 |---|---|

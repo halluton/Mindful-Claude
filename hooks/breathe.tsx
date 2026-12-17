@@ -10,7 +10,7 @@ import { centre, frame, isStyle, type Style } from './breath/shapes.ts'
 //
 // Never name a local `h` here: every JSX tag compiles to a call of `h`.
 
-type Props = { exercise?: string; style?: string; elapsedMs?: number } | undefined
+type Props = { exercise?: string; style?: string; elapsedMs?: number; sync?: boolean } | undefined
 type State = { tick: number; offsetMs: number; line: string }
 
 const COLOR = '#f7835d' // Claude orange
@@ -21,6 +21,9 @@ export default function Breathe(props: Props, surface: ClientSurface<State>) {
   const exercise = exerciseOf(props?.exercise)
   const style: Style = isStyle(props?.style) ? props.style : 'pulse'
 
+  // synced, every session reads the same system clock; else the breath starts with the turn
+  const elapsedAt = (offsetMs: number, tick: number) => (props?.sync ? Date.now() : offsetMs + tick * TICK_MS)
+
   if (surface.state === undefined) {
     // elapsedMs says how far into the turn the band mounted (a delay); the clock runs from there
     surface.setState({ tick: 0, offsetMs: props?.elapsedMs ?? 0, line: '' })
@@ -28,7 +31,7 @@ export default function Breathe(props: Props, surface: ClientSurface<State>) {
       const s = surface.state
       if (!s) return
       const tick = s.tick + 1
-      const next = phaseAt(exercise, s.offsetMs + tick * TICK_MS)
+      const next = phaseAt(exercise, elapsedAt(s.offsetMs, tick))
       const line = phaseLine(next)
       if (line !== s.line) surface.post({ word: spinnerWord(next), exercise: exercise.name })
       surface.setState({ tick, offsetMs: s.offsetMs, line })
@@ -36,8 +39,7 @@ export default function Breathe(props: Props, surface: ClientSurface<State>) {
   }
 
   const s = surface.state
-  const elapsed = (s?.offsetMs ?? 0) + (s?.tick ?? 0) * TICK_MS
-  const phase = phaseAt(exercise, elapsed)
+  const phase = phaseAt(exercise, elapsedAt(s?.offsetMs ?? 0, s?.tick ?? 0))
   const width = surface.columns || 80
   const rows = surface.rows || 9
   // two rows of text under the picture; a short band keeps the phase line and drops the rest

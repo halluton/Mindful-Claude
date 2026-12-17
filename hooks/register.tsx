@@ -26,8 +26,8 @@ export const register: Register = on => {
     config = readConfig(saved)
     await $.command.register({
       name: 'breathe',
-      description: 'Breathing exercises above the prompt while Claude works: on, off, hrv, sigh, box, 478, style, delay (mindful-claude)',
-      argumentHint: '[on | off | hrv | sigh | box | 478 | style <name> | delay <s> | help]',
+      description: 'Breathing exercises above the prompt while Claude works: on, off, hrv, sigh, box, 478, style, delay, sync (mindful-claude)',
+      argumentHint: '[on | off | hrv | sigh | box | 478 | style <name> | delay <s> | sync on|off | help]',
       immediate: true,
     }).catch(log($, '/breathe not registered'))
     return r
@@ -84,11 +84,11 @@ export const register: Register = on => {
     const rows = Math.min(BAND_ROWS, e.props.maxRows)
     if (rows < 1) return next(e)
     // the key names the turn: one instance per turn, remounted when the settings change mid-turn
-    const key = `breathe:${running.startedAt}:${config.exercise}:${running.style}`
+    const key = `breathe:${running.startedAt}:${config.exercise}:${running.style}:${config.sync}`
     return (
       <Box flexDirection="column">
         <Client key={key} module="./breathe.tsx" width={e.viewport?.columns ?? 80} height={rows}
-          props={{ exercise: config.exercise, style: running.style, elapsedMs }} />
+          props={{ exercise: config.exercise, style: running.style, elapsedMs, sync: config.sync }} />
         {await next(e)}
       </Box>
     )
